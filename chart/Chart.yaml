@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ansible-os-hardening
+description: Helm chart for ansible-os-hardening
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

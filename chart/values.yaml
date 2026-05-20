@@ -1,0 +1,64 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/CodeStaple/ansible-os-hardening
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# Path used by liveness and readiness probes. Override per environment.
+healthCheck:
+  path: /healthz
+
+# Pod-level security defaults (Ankra baseline; satisfies Trivy KSV-0014,
+# KSV-0017, KSV-0118). Override only if your workload genuinely needs
+# elevated privileges.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+# Container-level security defaults (Ankra baseline; satisfies Trivy
+# KSV-0014, KSV-0030, KSV-0103). If your app writes to disk outside of
+# /app/data, mount an emptyDir or PVC instead of disabling
+# readOnlyRootFilesystem.
+containerSecurityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 1000
+  capabilities:
+    drop:
+      - ALL
+
+# Application environment variables. Empty mapping means no env vars.
+env: 
+  ANSIBLE_ROLES_PATH: "/ansible/roles"
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: ansible-os-hardening.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
